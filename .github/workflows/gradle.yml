@@ -1,0 +1,42 @@
+
+name: Build Bonsai Trees 1.7.10
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Gradle 5.6.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '5.6.4'
+
+      - name: Prepare Forge workspace
+        run: gradle SetupCIWorkspace --no-daemon
+
+      - name: Build mod
+        run: gradle build --no-daemon
+
+      - name: Upload build output
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BonsaiTrees-1.7.10
+          path: build/libs/*.jar
